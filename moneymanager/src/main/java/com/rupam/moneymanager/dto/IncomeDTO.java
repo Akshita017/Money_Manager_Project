@@ -24,4 +24,15 @@ public class IncomeDTO {
     private LocalDate date;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private String type;
+
+    // ...existing constructors, getters, setters...
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
 }

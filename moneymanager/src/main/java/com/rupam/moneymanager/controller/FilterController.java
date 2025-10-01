@@ -1,5 +1,6 @@
 package com.rupam.moneymanager.controller;
 
+import com.rupam.moneymanager.dto.CombinedTransactionDTO;
 import com.rupam.moneymanager.dto.ExpenseDTO;
 import com.rupam.moneymanager.dto.FilterDTO;
 import com.rupam.moneymanager.dto.IncomeDTO;
@@ -26,22 +27,33 @@ public class FilterController {
 
     @PostMapping
     public ResponseEntity<?> filterTransactions(@RequestBody FilterDTO filter) {
-        //preparing the data or validation
+        // preparing the data or validation
         LocalDate startDate = filter.getStartDate() != null ? filter.getStartDate() : LocalDate.MIN;
         LocalDate endDate = filter.getEndDate() != null ? filter.getEndDate() : LocalDate.now();
         String keyword = filter.getKeyword() != null ? filter.getKeyword() : "";
         String sortField = filter.getSortField() != null ? filter.getSortField() : "date";
-        Sort.Direction direction = "desc".equalsIgnoreCase(filter.getSortOrder()) ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Sort.Direction direction = "desc".equalsIgnoreCase(filter.getSortOrder()) ? Sort.Direction.DESC
+                : Sort.Direction.ASC;
         Sort sort = Sort.by(direction, sortField);
         if ("income".equals(filter.getType())) {
             List<IncomeDTO> incomes = incomeService.filterIncomes(startDate, endDate, keyword, sort);
+            incomes.forEach(income -> income.setType("income"));
             return ResponseEntity.ok(incomes);
         } else if ("expense".equalsIgnoreCase(filter.getType())) {
             List<ExpenseDTO> expenses = expenseService.filterExpenses(startDate, endDate, keyword, sort);
+            expenses.forEach(expense -> expense.setType("expense"));
             return ResponseEntity.ok(expenses);
+        } else if ("all".equalsIgnoreCase(filter.getType())) {
+            List<IncomeDTO> incomes = incomeService.filterIncomes(startDate, endDate, keyword, sort);
+            List<ExpenseDTO> expenses = expenseService.filterExpenses(startDate, endDate, keyword, sort);
+
+            incomes.forEach(income -> income.setType("income"));
+            expenses.forEach(expense -> expense.setType("expense"));
+
+            CombinedTransactionDTO combined = new CombinedTransactionDTO(incomes, expenses);
+            return ResponseEntity.ok(combined);
         } else {
-            return ResponseEntity.badRequest().body("Invalid type. Must be 'income' or 'expense'");
+            return ResponseEntity.badRequest().body("Invalid type. Must be 'income' or 'expense' or 'all'.");
         }
     }
 }
-

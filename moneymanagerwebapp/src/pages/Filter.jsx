@@ -32,7 +32,12 @@ const Filter = () => {
                 sortOrder
             });
             console.log('transactions: ', response.data);
-            setTransactions(response.data);
+            if(type === "all"){
+                setTransactions(response.data.incomes);
+                setTransactions(prev => [...prev, ...response.data.expenses]);
+            }
+            else 
+                setTransactions(response.data);
         }catch (error) {
             console.error('Failed to fetch transactions: ', error);
             toast.error(error.message || "Failed to fetch transactions. Please try again.");
@@ -58,6 +63,7 @@ const Filter = () => {
                             <select value={type} id="type" className="w-full border rounded px-3 py-2" onChange={e => setType(e.target.value)}>
                                 <option value="income">Income</option>
                                 <option value="expense">Expense</option>
+                                <option value="all">All</option>
                             </select>
                         </div>
                         <div>
@@ -106,12 +112,12 @@ const Filter = () => {
                     ): ("")}
                     {transactions.map((transaction) => (
                         <TransactionInfoCard
-                            key={transaction.id}
+                            key={transaction.name + transaction.date + transaction.amount}
                             title={transaction.name}
                             icon={transaction.icon}
                             date={moment(transaction.date).format('Do MMM YYYY')}
                             amount={transaction.amount}
-                            type={type}
+                            type={transaction.type}
                             hideDeleteBtn
                         />
                     ))}
